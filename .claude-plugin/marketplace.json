@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "adam-fde",
-  "description": "Adam Edgeworth's lightweight development workflow for complex and Databricks work.",
+  "description": "Adam Edgeworth's development toolkit: the FDE spec-driven workflow plus the third-party plugins he uses everywhere.",
   "owner": {
     "name": "Adam Edgeworth"
   },
@@ -11,6 +11,68 @@
       "description": "Plan, build, resume, and ship complex work with external specs, proportionate verification, and Databricks-aware safety.",
       "category": "workflow",
       "source": "./plugins/fde"
+    },
+    {
+      "name": "databricks",
+      "description": "Databricks skills (successor to the Databricks AI Dev Kit) for the CLI, Apps, Lakebase, Model Serving, Jobs, Pipelines, and bundles. Upstream: databricks/databricks-agent-skills.",
+      "author": {
+        "name": "Databricks"
+      },
+      "category": "database",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/databricks/databricks-agent-skills.git",
+        "path": "plugins/databricks/claude",
+        "ref": "main"
+      },
+      "homepage": "https://github.com/databricks/databricks-agent-skills"
+    },
+    {
+      "name": "frontend-design",
+      "description": "Distinctive, production-grade frontend design guidance. Upstream: anthropics/claude-plugins-official.",
+      "author": {
+        "name": "Anthropic"
+      },
+      "category": "development",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/claude-plugins-official.git",
+        "path": "plugins/frontend-design",
+        "ref": "main"
+      },
+      "homepage": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design"
+    },
+    {
+      "name": "humanizer",
+      "description": "Rewrite AI-sounding text so it reads like the writer without changing what it says. Upstream: blader/humanizer.",
+      "author": {
+        "name": "blader"
+      },
+      "category": "writing",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/blader/humanizer.git"
+      },
+      "homepage": "https://github.com/blader/humanizer"
+    },
+    {
+      "name": "apple-design",
+      "description": "Apple's approach to interface design and fluid, physical motion, translated for the web. Only this skill from Emil Kowalski's set. Upstream: emilkowalski/skills.",
+      "author": {
+        "name": "Emil Kowalski"
+      },
+      "category": "design",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/emilkowalski/skills.git",
+        "path": "skills/apple-design",
+        "ref": "main"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "homepage": "https://github.com/emilkowalski/skills/tree/main/skills/apple-design"
     }
   ]
 }

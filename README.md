@@ -4,6 +4,10 @@ A lightweight development workflow for Claude Code, Codex, and Cursor, with
 optional persistent specs for complex or multi-session work. It is especially
 useful for Databricks changes in large monorepos.
 
+The same marketplace also links the third-party plugins I use in every
+development environment, so one install sets up a new machine. See
+[Bundled plugins](#bundled-plugins).
+
 The default is deliberately simple: ask the coding agent for an outcome and let
 it inspect, implement, verify, and report. Reach for FDE when the work needs a
 durable scope boundary, decision record, or resumable execution plan.
@@ -21,6 +25,18 @@ Check with `git --version` and `python3 --version`.
 ## Install
 
 The repository is public; no GitHub authentication is needed.
+
+### Everything at once
+
+```bash
+git clone https://github.com/aeedgeworth/fde-dev-workflow.git
+./fde-dev-workflow/install.sh
+```
+
+This adds the marketplace and installs every plugin it lists, for Claude Code
+and, when it is on `PATH`, Codex. Re-running it is safe and refreshes the
+marketplace. To install from a local checkout instead of GitHub, pass its
+path: `./install.sh "$PWD"`. The per-host steps below install only `fde`.
 
 ### Claude Code
 
@@ -118,6 +134,43 @@ rm -rf ~/.cursor/plugins/local/fde
 
 Your specs in `$DEV_WORKFLOW_HOME` are left untouched.
 
+## Bundled plugins
+
+`fde` is the only plugin whose code lives here. The others are listed in
+`.claude-plugin/marketplace.json` with links to their upstream repositories,
+so installing them always fetches the maintainers' current `main`, and nothing
+is copied into this repo.
+
+| Plugin | What it adds | Upstream |
+| --- | --- | --- |
+| `fde` | Spec-driven workflow (this repo) | `plugins/fde` |
+| `databricks` | Databricks CLI, Apps, Lakebase, Jobs, Pipelines, bundles, and more. Successor to the Databricks AI Dev Kit plugin, which is deprecated | [databricks/databricks-agent-skills](https://github.com/databricks/databricks-agent-skills) |
+| `frontend-design` | Distinctive frontend design guidance | [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design) |
+| `humanizer` | Removes signs of AI-generated writing | [blader/humanizer](https://github.com/blader/humanizer) |
+| `apple-design` | Apple-style interface design and fluid motion for the web. Only this one skill from Emil Kowalski's set | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/main/skills/apple-design) |
+
+To add another plugin, append an entry to `.claude-plugin/marketplace.json`,
+add its name to `PLUGINS` in `install.sh` and to the expected set in
+`tests/test_manifests.py`, then run the tests and `claude plugin validate .`.
+Use a `git-subdir` source for a plugin inside a larger repository and a `url`
+source (`https://….git`) for a repository that is itself the plugin. To take
+a single skill out of someone else's larger plugin, point a `git-subdir`
+source at that skill's folder and set `"strict": false` with
+`"skills": ["./"]` (see `apple-design`). Avoid the
+`github` source type: Claude Code accepts it, but Codex reports the plugin as
+not found. To keep a skill of your own, add it as a new plugin under
+`plugins/`.
+
+The Cursor marketplace lists only `fde`. Cursor picks up the other plugins by
+importing your Claude Code installation.
+
+To update the linked plugins:
+
+```bash
+claude plugin marketplace update adam-fde
+claude plugin update databricks@adam-fde   # likewise frontend-design, humanizer
+```
+
 ## Choose the lightest useful workflow
 
 ### Contained work
@@ -160,8 +213,8 @@ Cursor uses the same command files as slash commands (`/spec`, `/build`,
    `origin` URL; a repository with no remote uses a local key, and adding the
    remote later leaves earlier specs under the old key.
 2. Run `/fde:spec --deep "<idea>"` and answer the interview.
-3. Read `SPEC.md`. Confirm the Assumptions table and the acceptance criteria;
-   this is the cheapest point to correct course.
+3. Read `SPEC.md`. Confirm the approach, anything under Unsure about, and the
+   Done-when criteria; this is the cheapest point to correct course.
 4. Run `/fde:build`, or `/fde:build --step` to review one task at a time.
 5. In later sessions, the session-start hook names the active spec and next
    task; run `/fde:build` to continue.
@@ -184,8 +237,10 @@ time-boxed spike tasks.
   answered, agreed as an assumption, or planned as a spike.
 
 Before the plan is handed off, `spec_store.py check` verifies that every
-acceptance criterion has a covering task, and a fresh-context reviewer looks
-for untestable, ambiguous, or unsupported statements.
+acceptance criterion has a covering task. One fresh-context review then looks
+for what would break and whether the design is right-sized, neither overbuilt
+nor cutting corners that will need rework. Wording and style are not findings;
+it reports at most five issues and runs once.
 
 ### Building
 
@@ -204,8 +259,9 @@ implementation.
 
 FDE keeps two files with different lifecycles:
 
-- `SPEC.md` records the problem, discovered context, scope, non-goals,
-  approach, decisions, assumptions, acceptance criteria, risks, and decision log.
+- `SPEC.md` is short: Goal, Context, Scope (in and out), Approach with
+  decisions inline, and Done-when criteria. Unsure about and a Decision log
+  are added only when they have content.
 - `PLAN.md` is the mutable ordered ledger of spikes and outcomes, each outcome
   naming the acceptance criteria it covers and its verification.
 
@@ -279,7 +335,8 @@ commands rather than a silent post-edit hook.
 ## Layout
 
 ```text
-.claude-plugin/marketplace.json        marketplace understood by Claude and Codex
+install.sh                             install every listed plugin for Claude Code and Codex
+.claude-plugin/marketplace.json        marketplace understood by Claude and Codex (fde + linked plugins)
 .cursor-plugin/marketplace.json        Cursor team-marketplace manifest
 plugins/fde/
   .claude-plugin/plugin.json           Claude plugin manifest
@@ -287,7 +344,7 @@ plugins/fde/
   .cursor-plugin/plugin.json           Cursor plugin manifest
   commands/                            thin command adapters
   skills/                              shared workflow skills
-  skills/fde-workflow/references/      discovery question bank and spec-review brief
+  skills/fde-workflow/references/      discovery question bank and review brief
   hooks/                               session orientation and command guard
   scripts/spec_store.py                external spec store: new, list, active, resolve, check
   templates/                           SPEC.md and PLAN.md

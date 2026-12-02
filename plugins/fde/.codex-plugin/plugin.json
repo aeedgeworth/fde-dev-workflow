@@ -1,6 +1,6 @@
 {
   "name": "fde",
-  "version": "0.3.0+codex.20261004211043",
+  "version": "0.4.0+codex.20261201223439",
   "description": "A lightweight, spec-driven development workflow for complex or multi-session engineering work.",
   "author": {
     "name": "Adam Edgeworth"

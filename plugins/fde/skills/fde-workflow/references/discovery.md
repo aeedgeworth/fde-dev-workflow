@@ -11,7 +11,7 @@ For each gap between the request and a buildable spec, decide which kind it is:
 | Kind | Example | Action |
 | --- | --- | --- |
 | **Observable** | Which table holds orders? What is its grain? | Look it up. Record the fact and its source under Context. |
-| **Reversible** | File layout, naming, which of two equivalent libraries | Choose, and record it under Assumptions. |
+| **Reversible** | File layout, naming, which of two equivalent libraries | Choose, and record it under Unsure about. |
 | **Material** | Who consumes the output? What counts as correct? Latency target? | Ask the user. |
 | **Unknowable yet** | Will the source API sustain the needed throughput? | Plan a spike task with a timebox. |
 

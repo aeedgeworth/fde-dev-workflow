@@ -22,9 +22,9 @@ class ManifestTests(unittest.TestCase):
 
         self.assertEqual({manifest["name"] for manifest in manifests}, {"fde"})
         versions = {str(manifest["version"]).split("+", 1)[0] for manifest in manifests}
-        self.assertEqual(versions, {"0.3.0"})
+        self.assertEqual(versions, {"0.4.0"})
         self.assertRegex(
-            str(manifests[1]["version"]), r"^0\.3\.0\+codex\.\d{14}$"
+            str(manifests[1]["version"]), r"^0\.4\.0\+codex\.\d{14}$"
         )
 
     def test_cursor_manifest_resolves_every_declared_component(self) -> None:
@@ -48,9 +48,24 @@ class ManifestTests(unittest.TestCase):
 
         self.assertEqual(claude["name"], "adam-fde")
         self.assertEqual(cursor["name"], "adam-fde")
-        self.assertEqual(claude["plugins"][0]["source"], "./plugins/fde")
+        claude_sources = {entry["name"]: entry["source"] for entry in claude["plugins"]}
+        self.assertEqual(claude_sources["fde"], "./plugins/fde")
         self.assertEqual(cursor["metadata"]["pluginRoot"], "plugins")
         self.assertEqual(cursor["plugins"][0]["source"], "fde")
+
+    def test_third_party_plugins_are_linked_with_sources_codex_can_read(self) -> None:
+        claude = load_json(ROOT / ".claude-plugin" / "marketplace.json")
+        third_party = [entry for entry in claude["plugins"] if entry["name"] != "fde"]
+
+        self.assertEqual(
+            {entry["name"] for entry in third_party},
+            {"databricks", "frontend-design", "humanizer", "apple-design"},
+        )
+        for entry in third_party:
+            source = entry["source"]
+            # Codex rejects the Claude-only "github" source type; use git URLs.
+            self.assertIn(source["source"], {"git-subdir", "url"}, entry["name"])
+            self.assertTrue(source["url"].startswith("https://"), entry["name"])
 
 
 if __name__ == "__main__":

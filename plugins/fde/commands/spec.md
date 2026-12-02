@@ -12,4 +12,4 @@ This command explicitly requests persistent `SPEC.md` and `PLAN.md` artifacts.
 Discover before asking: answer from the repository and, for Databricks work, the
 workspace (read-only, explicit profile) whatever they can answer. Honor `--lite`
 and `--deep`; otherwise ask one round of only the material questions discovery
-left open. Finish with `spec_store.py check` and a fresh-context spec review.
+left open. Finish with `spec_store.py check` and one fresh-context review.

@@ -9,75 +9,51 @@ created: {{DATE}}
 
 # {{TITLE}}
 
-## Problem
+## Goal
 
-<!-- What is wrong today, who feels it, and why it is worth fixing now.
-     Concrete and observable. Not "improve X" — what breaks, and for whom. -->
+<!-- Two or three sentences: what is wrong or missing today, for whom, and what
+     is true when this is done. Concrete and observable. -->
 
 ## Context
 
-<!-- Facts discovered before planning that shape the work, each with its source:
-     the file, table, query, job, or person it came from. Workspace facts name
-     the profile, catalog, and schema they were read from. Facts here are
-     evidence; anything not yet observed belongs under Assumptions. -->
+<!-- Only facts the builder would otherwise get wrong or have to rediscover,
+     each with its source: file, table, query, job, or person. Workspace facts
+     name the profile, catalog, and schema. Unverified beliefs go under
+     Unsure about. -->
 
 ## Scope
 
-<!-- What this change includes. Bullets, each one independently verifiable. -->
+<!-- In: what this change delivers, as independently verifiable bullets.
+     Out: the tempting things deliberately excluded. This list is what stops
+     the build from sprawling. -->
 
-## Non-goals
-
-<!-- What this deliberately does not do. This is what stops the plan sprawling
-     mid-build. Be specific about the tempting things you are excluding. -->
+- In:
+- Out:
 
 ## Approach
 
-<!-- The shape of the solution in a few paragraphs: the main components, where
-     they sit in this repo, and how data or control flows between them.
-     Enough that someone could sketch it. Not a task list — that is PLAN.md. -->
+<!-- The shape of the solution in a few paragraphs: main components, where they
+     sit in this repo, and how data or control flows. State each non-obvious
+     decision inline as "X over Y because Z". Not a task list; that is PLAN.md. -->
 
-## Key decisions
+## Done when
 
-| Decision | Choice | Rationale | Alternatives considered |
-| --- | --- | --- | --- |
-|  |  |  |  |
-
-## Assumptions
-
-<!-- Reversible choices made instead of asking, and beliefs not yet verified.
-     Each names how it will be confirmed (a spike task, a stakeholder, a query)
-     and what changes if it is wrong. Write "None" when there are none. -->
-
-| Assumption | Confirmed by | If wrong |
-| --- | --- | --- |
-|  |  |  |
-
-## Acceptance criteria
-
-<!-- Testable statements about observable behavior. If you cannot say how you
-     would check one, it is not an acceptance criterion yet. Every criterion
-     must be covered by at least one PLAN.md task (`covers: AC1`). -->
+<!-- Testable statements about observable behavior. Every criterion must be
+     covered by at least one PLAN.md task (`covers: AC1`). -->
 
 - [ ] AC1
 - [ ] AC2
 
-## Risks
+<!-- Add the sections below only when they have content; omit them otherwise.
 
-| Risk | Impact | Mitigation |
-| --- | --- | --- |
-|  |  |  |
+## Unsure about
 
-## Open questions
-
-<!-- Only unknowns that do not block starting. Resolve durable answers into the
-     relevant section and the Decision log. Write "None" when there are none. -->
-
-- [ ]
+Beliefs not yet verified, reversible choices made instead of asking, and risks.
+One line each: <belief> — confirmed by <spike, query, or person> — if wrong:
+<what changes>.
 
 ## Decision log
 
-<!-- APPEND ONLY. Every time reality diverges from the sections above, add a
-     dated entry here rather than silently rewriting history. This is what keeps
-     the spec honest instead of stale. -->
-
-- {{DATE}} — Spec created.
+Append-only, dated. Add when reality diverges from the sections above, a spike
+answers a question, or the spec ships.
+-->

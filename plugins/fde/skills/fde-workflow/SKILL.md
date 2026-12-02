@@ -69,23 +69,24 @@ Read `references/discovery.md` before step 1.
    material unknown is resolved, agreed as an assumption, or planned as a spike.
 3. Create the spec directory with `spec_store.py new`, then copy the plugin's
    `templates/SPEC.md` and `templates/PLAN.md` into it.
-4. Write discovered facts with their sources under Context, then concrete scope,
-   tempting non-goals, the chosen approach, meaningful decisions, assumptions
-   with how each will be confirmed, observable acceptance criteria, and
-   change-specific risks. Use `None` when a section genuinely has no content
-   rather than inventing it.
+4. Fill the template's core sections: Goal, Context (only facts the builder
+   would otherwise get wrong or rediscover, with sources), Scope in and out,
+   Approach with non-obvious decisions inline, and observable Done-when
+   criteria. Add Unsure about only for real unverified beliefs, reversible
+   choices, or risks, and the Decision log only once there is an entry. Delete
+   the template's optional-section comment. Write for a fresh build agent: if
+   a sentence would not change what it builds, leave it out.
 5. Create a short ordered ledger. Put spikes for unknowable-yet questions first,
    each with a timebox. Every delivery task is an outcome, leaves the repository
    usable, names the acceptance criteria it `covers`, names a verification
    command when one exists, and the ledger stays under roughly 15 tasks. Split
    work that is too large to reason about as one change.
-6. **Check.** Run `spec_store.py check <ref>` and fix every error. Then review
-   the spec as described in `references/spec-review.md`: in a fresh-context,
-   read-only subagent when the host provides one, otherwise as a deliberate
-   cold reread. Fix what you can; ask the user about the rest.
-7. Report the artifact path, the review verdict, the assumptions the user should
-   confirm, the first task, and any remaining blocker. Leave the status `draft`;
-   Build sets it to `active`.
+6. **Check.** Run `spec_store.py check <ref>` and fix every error. Then run
+   one review of the spec as described in `references/review.md`. Fix what you
+   can; ask the user about the rest.
+7. Report the artifact path, the review verdict, anything under Unsure about
+   the user should confirm, the first task, and any remaining blocker. Leave
+   the status `draft`; Build sets it to `active`.
 
 `SPEC.md` contains durable why/what. `PLAN.md` contains mutable execution state.
 Do not duplicate the same fact in both.
@@ -108,9 +109,10 @@ Use this mode for `/fde:build` or `$fde-workflow build`.
    succeed. Record `done: <YYYY-MM-DD> · uncommitted` until the implementation
    has a repository commit.
 5. If reality changes scope or a durable decision, update the affected spec
-   section and append a dated explanation to the Decision log.
+   section and append a dated explanation to the Decision log, adding that
+   section if it does not exist yet.
    When a spike finishes, record its answer in the Decision log, move any
-   assumption it settled into Context or correct it, and revise the tasks
+   belief it settled from Unsure about into Context or correct it, and revise the tasks
    after it. If the answer changes scope or an acceptance criterion, stop and
    confirm with the user before building on it. A spike that exhausts its
    timebox without an answer is a blocker to report, not a reason to extend it
@@ -162,7 +164,7 @@ explicit request to check the ledger against the repository.
    branch. If neither exists, use the repository's root commit and state that
    fallback. Never hardcode `main` or assume deep history exists.
 6. Compare changed files with all ledger `paths`, and compare the implementation
-   with the acceptance criteria and non-goals. Run `spec_store.py check` to
+   with the Done-when criteria and the Scope's Out list. Run `spec_store.py check` to
    confirm every criterion still has a covering task.
 
 Report **Verified**, **Drifted**, **Unrecorded**, **Unavailable**, and
@@ -182,9 +184,9 @@ Use this mode for `/fde:ship` or `$fde-workflow ship`.
 2. Run the repository's real format, lint, type-check, and test commands in the
    appropriate scope. Ask before any verification that mutates shared or remote
    state.
-3. Review the branch diff against the request, scope, non-goals, and acceptance
-   criteria. Use the host's native code-review workflow when available. Use an
-   independent audit only for high-risk changes or when requested.
+3. Run one review of the branch diff as described in `references/review.md`,
+   against the spec's scope and Done-when criteria. Run a broader code review
+   or independent audit only when the user asks for one.
 4. Fix findings caused by this work and re-run affected validation. Distinguish
    unrelated pre-existing failures with evidence.
 5. With `--no-pr`, stop after validation and review: do not push or create a
@@ -193,5 +195,5 @@ Use this mode for `/fde:ship` or `$fde-workflow ship`.
    pull request. The body must stand alone: summary, approach, verification,
    and explicit exclusions or waivers. Do not merge it.
 7. After a PR is successfully opened, set the spec status to `shipped` and add
-   its URL to the Decision log. If no PR was requested, leave the status
+   its URL to the Decision log, adding the section if needed. If no PR was requested, leave the status
    `active` and report that the work is ready for handoff.

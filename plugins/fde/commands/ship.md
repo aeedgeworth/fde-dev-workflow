@@ -1,7 +1,7 @@
 ---
 description: Validate and review a completed spec, optionally pushing and opening a PR
 argument-hint: "[spec-ref] [--partial] [--no-pr]"
-allowed-tools: Bash, Read, Write, Edit, Glob, Grep, Skill
+allowed-tools: Bash, Read, Write, Edit, Glob, Grep, Skill, Agent
 ---
 
 # /fde:ship
