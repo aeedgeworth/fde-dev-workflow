@@ -192,6 +192,13 @@ Claude Code exposes thin command adapters:
 /fde:ship                                              validate, review, push, and open a PR
 ```
 
+For everyday commits outside the spec workflow:
+
+```text
+/fde:commit                                            commit current changes cleanly
+/fde:commit push                                       commit, then push
+```
+
 In Codex, invoke the shared skill directly:
 
 ```text
@@ -288,10 +295,9 @@ checks are never rerun merely to report status.
 | --- | --- |
 | `fde-workflow` | Plan, build, resume, validate, and ship persistent work |
 | `databricks-workflow` | Explicit profiles and proportionate local/remote validation |
-| `git-convention` | Fallback branch, commit, and PR conventions when the repo is silent |
+| `git` | Branch, commit, and PR conventions plus rebase, history cleanup, and undo |
 | `clean-code` | KISS/YAGNI, rule-of-three, explicit behavior, and focused diffs |
 | `testing` | Behavioral tests, meaningful red steps, and equivalence-class coverage |
-| `repo-conventions` | Discover authoritative local commands and patterns before editing |
 
 The target repository's nearest `CLAUDE.md`, `AGENTS.md`, project configuration,
 neighboring code, tests, and CI remain authoritative. FDE does not create or

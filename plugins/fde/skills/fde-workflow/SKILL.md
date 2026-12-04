@@ -17,7 +17,9 @@ ambiguous.
 
 - Inspect the repository before asking questions or proposing changes. Read the
   nearest `CLAUDE.md`, `AGENTS.md`, project configuration, neighboring code,
-  tests, and relevant CI configuration. Nearer conventions win.
+  tests, and relevant CI configuration. Nearer conventions win. Match the
+  neighbors' naming, structure, and comment density. In a monorepo, use the
+  package's own commands while working and broader validation at handoff.
 - Treat the user's requested outcome and acceptance criteria as the boundary.
   Do not add adjacent refactors, dependencies, or instruction-file changes
   without agreement.
@@ -97,8 +99,7 @@ Use this mode for `/fde:build` or `$fde-workflow build`.
 
 1. Resolve the requested spec, or use `active` when no reference is given. Read
    both files fully and set the spec status to `active` when work begins.
-2. Load `repo-conventions` when the target area's practices are not already
-   known. Apply `clean-code` and `testing` when the task involves non-trivial
+2. Apply `clean-code` and `testing` when the task involves non-trivial
    implementation or tests. For Databricks work, load `databricks-workflow`
    before running Databricks commands.
 3. Work the next task, a requested task, or the remaining ledger by default.
@@ -122,8 +123,7 @@ Use this mode for `/fde:build` or `$fde-workflow build`.
    `Spec: <spec-id> <task-id-list>` trailer. After the commit succeeds, replace
    `uncommitted` for those tasks with the short commit SHA. The external ledger
    is updated after the commit; it is never included in that repository commit.
-   Follow repository conventions; load `git-convention` only when the repository
-   is silent.
+   Load the `git` skill for commit rules.
 7. Report completed outcomes, verification performed, and anything remaining.
 
 Two unsuccessful implementation approaches are a cue to reassess and explain
@@ -191,9 +191,8 @@ Use this mode for `/fde:ship` or `$fde-workflow ship`.
    unrelated pre-existing failures with evidence.
 5. With `--no-pr`, stop after validation and review: do not push or create a
    pull request.
-6. Otherwise, confirm the branch is not the default branch, push it, and open a
-   pull request. The body must stand alone: summary, approach, verification,
-   and explicit exclusions or waivers. Do not merge it.
+6. Otherwise, confirm the branch is not the default branch, then push and open
+   a pull request following the `git` skill. Do not merge it.
 7. After a PR is successfully opened, set the spec status to `shipped` and add
    its URL to the Decision log, adding the section if needed. If no PR was requested, leave the status
    `active` and report that the work is ready for handoff.
