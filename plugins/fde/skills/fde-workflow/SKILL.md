@@ -56,8 +56,8 @@ repository's commits.
 
 ## Plan
 
-Use this mode for `/fde:spec`, `$fde-workflow plan`, or an explicit request for
-a persistent spec.
+Use this mode for `/fde:spec`, `/spec`, `$fde-workflow plan`, or an explicit
+request for a persistent spec.
 
 Read `references/discovery.md` before step 1.
 
@@ -95,7 +95,7 @@ Do not duplicate the same fact in both.
 
 ## Build
 
-Use this mode for `/fde:build` or `$fde-workflow build`.
+Use this mode for `/fde:build`, `/build`, or `$fde-workflow build`.
 
 1. Resolve the requested spec, or use `active` when no reference is given. Read
    both files fully and set the spec status to `active` when work begins.
@@ -146,7 +146,8 @@ Use this mode when asked for status or where the work left off.
 ## Reconcile
 
 Use this mode for `/fde:status <spec-ref>`, `$fde-workflow reconcile`, or an
-explicit request to check the ledger against the repository.
+explicit request to check the ledger against the repository. On Grok Build,
+invoke `/fde:status`.
 
 1. Resolve and read the spec and plan. Inspect the working tree and branch
    without modifying either.
@@ -174,7 +175,7 @@ status update.
 
 ## Ship
 
-Use this mode for `/fde:ship` or `$fde-workflow ship`.
+Use this mode for `/fde:ship`, `/ship`, or `$fde-workflow ship`.
 
 1. Resolve the spec, run `spec_store.py check`, and confirm unfinished tasks,
    acceptance criteria and their covering tasks, and unrecorded branch changes. Do not push or open a pull request while

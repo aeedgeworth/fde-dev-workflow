@@ -1,8 +1,8 @@
 # fde-dev-workflow
 
-A lightweight development workflow for Claude Code, Codex, and Cursor, with
-optional persistent specs for complex or multi-session work. It is especially
-useful for Databricks changes in large monorepos.
+A lightweight development workflow for Claude Code, Codex, Cursor, and Grok
+Build, with optional persistent specs for complex or multi-session work. It is
+especially useful for Databricks changes in large monorepos.
 
 The same marketplace also links the third-party plugins I use in every
 development environment, so one install sets up a new machine. See
@@ -34,7 +34,8 @@ git clone https://github.com/aeedgeworth/fde-dev-workflow.git
 ```
 
 This adds the marketplace and installs every plugin it lists, for Claude Code
-and, when it is on `PATH`, Codex. Re-running it is safe and refreshes the
+and, when it is on `PATH`, Codex. When Grok Build is on `PATH`, it also adds
+the marketplace and installs `fde`. Re-running it is safe and refreshes the
 marketplace. To install from a local checkout instead of GitHub, pass its
 path: `./install.sh "$PWD"`. The per-host steps below install only `fde`.
 
@@ -87,6 +88,30 @@ outside the local-plugin folder. A `.cursor-plugin/marketplace.json` at the
 repository root is available for importing this repository as a Cursor team
 marketplace.
 
+### Grok Build
+
+Grok Build can load the Claude Code installation of `fde` directly. If that
+plugin is already enabled in Claude Code, start a new Grok session and confirm
+`fde` under `/plugins`.
+
+For a native Grok install:
+
+```bash
+grok plugin marketplace add aeedgeworth/fde-dev-workflow
+grok plugin install fde --trust
+grok plugin list            # expect fde, enabled
+```
+
+`--trust` is required before Grok will load the plugin's skills and hooks.
+Start a new session afterwards. Use `/fde:status` for resume and reconcile:
+Grok's built-in `/status` shows session info. `/spec`, `/build`, `/ship`, and
+`/commit` are available, and `/fde-workflow` invokes the shared skill.
+
+Grok reads this repository's `.claude-plugin/marketplace.json`. The linked
+third-party plugins in that marketplace currently resolve with no skills in
+Grok, so install those from their own Grok-compatible sources when you need
+them.
+
 ### Share specs between tools and machines
 
 Specs are stored in `~/dev-workflow` by default, separately on each machine. To
@@ -100,8 +125,10 @@ export DEV_WORKFLOW_HOME="$HOME/path/to/shared/dev-workflow"
 Hosts launched from a GUI rather than a terminal may not read your shell
 profile; for Claude Code, also set it in the `env` block of
 `~/.claude/settings.json`. The location must be writable under each host's
-sandbox policy. File sync does not merge simultaneous edits, so avoid working
-on the same spec from two machines at once.
+sandbox policy. Grok Build's default sandbox is off; the `workspace` profile
+cannot write `~/dev-workflow` unless that path is added to the profile. File
+sync does not merge simultaneous edits, so avoid working on the same spec from
+two machines at once.
 
 ### Update
 
@@ -120,9 +147,14 @@ codex plugin add fde@adam-fde
 # Cursor-only install
 git -C fde-dev-workflow pull
 rsync -a --delete fde-dev-workflow/plugins/fde/ ~/.cursor/plugins/local/fde/
+
+# Grok Build native install
+grok plugin marketplace update adam-fde
+grok plugin update fde
 ```
 
-A Cursor install imported from Claude Code updates with Claude Code.
+A Cursor install imported from Claude Code updates with Claude Code. A Grok
+session that loaded `fde` from Claude Code updates with that Claude install.
 
 ### Uninstall
 
@@ -130,6 +162,7 @@ A Cursor install imported from Claude Code updates with Claude Code.
 claude plugin uninstall fde@adam-fde
 codex plugin remove fde@adam-fde
 rm -rf ~/.cursor/plugins/local/fde
+grok plugin uninstall fde --confirm
 ```
 
 Your specs in `$DEV_WORKFLOW_HOME` are left untouched.
@@ -212,6 +245,9 @@ $fde-workflow ship --no-pr
 Cursor uses the same command files as slash commands (`/spec`, `/build`,
 `/status`, `/ship`; the host may prefix the plugin name) and the same
 `fde-workflow` skill (`/fde-workflow`).
+
+Grok Build uses those same command files. Prefer `/fde:status` there, because
+`/status` is Grok's session-info command.
 
 ### Starting something new
 
@@ -305,7 +341,7 @@ modify repository instruction files without explicit permission.
 
 ## Hooks
 
-Two small hooks are bundled for Claude Code and Cursor:
+Two small hooks are bundled for Claude Code, Cursor, and Grok Build:
 
 - Session start reports the newest non-terminal spec and next task. It is
   silent when no active spec exists and does not create an empty store.
@@ -315,9 +351,9 @@ Two small hooks are bundled for Claude Code and Cursor:
   default branch is `main` or `master` are handled identically (`trunk` is also
   supported).
 
-Claude Code wires these as `SessionStart` and `PreToolUse` (Bash). Cursor
-wires the same scripts as `sessionStart` and `beforeShellExecution`. Codex does
-not run them.
+Claude Code and Grok Build wire these as `SessionStart` and `PreToolUse`
+(Bash). Cursor wires the same scripts as `sessionStart` and
+`beforeShellExecution`. Codex does not run them.
 
 For an engagement whose only workspace is named production, declare it once so
 routine deploys are not treated as promotions — `bundle destroy` stays blocked.
@@ -341,8 +377,8 @@ commands rather than a silent post-edit hook.
 ## Layout
 
 ```text
-install.sh                             install every listed plugin for Claude Code and Codex
-.claude-plugin/marketplace.json        marketplace understood by Claude and Codex (fde + linked plugins)
+install.sh                             install plugins for Claude Code, Codex, and Grok Build
+.claude-plugin/marketplace.json        marketplace understood by Claude, Codex, and Grok (fde + linked plugins)
 .cursor-plugin/marketplace.json        Cursor team-marketplace manifest
 plugins/fde/
   .claude-plugin/plugin.json           Claude plugin manifest
@@ -365,11 +401,12 @@ After editing the plugin, run:
 python3 -m unittest discover -s tests -v
 claude plugin validate .
 claude plugin validate plugins/fde
+grok plugin validate plugins/fde
 # Only when testing the native Cursor plugin rather than Claude import:
 rsync -a --delete "$(pwd)/plugins/fde/" ~/.cursor/plugins/local/fde/
 ```
 
-To release, bump the version in all three manifests together, because hosts
+To release, bump the version in all three plugin manifests together, because hosts
 only pick up a new version:
 
 - `plugins/fde/.claude-plugin/plugin.json` and `.cursor-plugin/plugin.json`:

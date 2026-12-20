@@ -22,9 +22,9 @@ class ManifestTests(unittest.TestCase):
 
         self.assertEqual({manifest["name"] for manifest in manifests}, {"fde"})
         versions = {str(manifest["version"]).split("+", 1)[0] for manifest in manifests}
-        self.assertEqual(versions, {"0.5.0"})
+        self.assertEqual(versions, {"0.5.1"})
         self.assertRegex(
-            str(manifests[1]["version"]), r"^0\.5\.0\+codex\.\d{14}$"
+            str(manifests[1]["version"]), r"^0\.5\.1\+codex\.\d{14}$"
         )
 
     def test_cursor_manifest_resolves_every_declared_component(self) -> None:
@@ -40,6 +40,16 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(hooks["version"], 1)
         self.assertEqual(
             set(hooks["hooks"]), {"sessionStart", "beforeShellExecution"}
+        )
+
+    def test_claude_session_start_hook_matches_grok_start_sources(self) -> None:
+        hooks = load_json(PLUGIN / "hooks" / "hooks.json")
+        group = hooks["hooks"]["SessionStart"][0]
+        matcher = group.get("matcher")
+        self.assertTrue(
+            matcher in (None, "", "*")
+            or ("new" in str(matcher) and "load" in str(matcher)),
+            f"SessionStart matcher {matcher!r} never fires for Grok new/load",
         )
 
     def test_marketplaces_resolve_the_plugin_directory(self) -> None:

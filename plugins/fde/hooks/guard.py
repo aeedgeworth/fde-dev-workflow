@@ -6,7 +6,8 @@ approval policy, and workflow instructions; it is not a complete security
 boundary. Exit 0 allows a command and exit 2 blocks it.
 
 Claude Code sends ``tool_input.command`` (PreToolUse). Cursor sends a top-level
-``command`` (beforeShellExecution). Both include ``cwd``.
+``command`` (beforeShellExecution). Grok sends both ``tool_input`` and
+``toolInput``. All include ``cwd``.
 """
 
 from __future__ import annotations
@@ -173,12 +174,21 @@ def blocked_reason(command: str, cwd: Path) -> str | None:
     return None
 
 
+def _tool_input(payload: dict[str, object]) -> dict[str, object] | None:
+    """Return the tool input object from Claude, Cursor, or Grok payloads."""
+    for key in ("tool_input", "toolInput"):
+        tool_input = payload.get(key)
+        if isinstance(tool_input, dict):
+            return tool_input
+    return None
+
+
 def payload_command(payload: object) -> str:
-    """Return the shell command from a Claude or Cursor hook payload."""
+    """Return the shell command from a Claude, Cursor, or Grok hook payload."""
     if not isinstance(payload, dict):
         return ""
-    tool_input = payload.get("tool_input")
-    if isinstance(tool_input, dict):
+    tool_input = _tool_input(payload)
+    if tool_input is not None:
         command = tool_input.get("command")
         if isinstance(command, str) and command.strip():
             return command
@@ -187,14 +197,14 @@ def payload_command(payload: object) -> str:
 
 
 def payload_cwd(payload: object) -> Path:
-    """Return the working directory from a Claude or Cursor hook payload."""
+    """Return the working directory from a Claude, Cursor, or Grok hook payload."""
     if not isinstance(payload, dict):
         return Path.cwd()
     raw = payload.get("cwd")
     if isinstance(raw, str) and raw.strip():
         return Path(raw)
-    tool_input = payload.get("tool_input")
-    if isinstance(tool_input, dict):
+    tool_input = _tool_input(payload)
+    if tool_input is not None:
         raw = tool_input.get("working_directory") or tool_input.get("cwd")
         if isinstance(raw, str) and raw.strip():
             return Path(raw)

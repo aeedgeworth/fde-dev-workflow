@@ -182,6 +182,14 @@ class GuardTests(unittest.TestCase):
         self.assertEqual(guard.payload_cwd(cursor), Path("/repo"))
         self.assertEqual(guard.payload_command({"tool_input": "not-a-dict"}), "")
 
+    def test_payload_helpers_accept_grok_camel_case_tool_input(self) -> None:
+        grok = {
+            "cwd": "/repo",
+            "toolInput": {"command": "git push origin topic"},
+        }
+        self.assertEqual(guard.payload_command(grok), "git push origin topic")
+        self.assertEqual(guard.payload_cwd(grok), Path("/repo"))
+
     @staticmethod
     def _git(repo: Path, *args: str) -> None:
         subprocess.run(

@@ -3,11 +3,10 @@
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "startup|resume|clear|compact",
         "hooks": [
           {
             "type": "command",
-            "command": "S=\"${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT}}/hooks/session_start.py\"; test -f \"$S\" || exit 0; exec python3 \"$S\"",
+            "command": "S=\"${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-${GROK_PLUGIN_ROOT}}}/hooks/session_start.py\"; test -f \"$S\" || exit 0; exec python3 \"$S\"",
             "timeout": 5,
             "statusMessage": "Loading active spec"
           }
@@ -20,7 +19,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "G=\"${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT}}/hooks/guard.py\"; test -f \"$G\" || exit 0; exec python3 \"$G\"",
+            "command": "G=\"${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-${GROK_PLUGIN_ROOT}}}/hooks/guard.py\"; test -f \"$G\" || exit 0; exec python3 \"$G\"",
             "timeout": 5,
             "statusMessage": "Checking guardrails"
           }

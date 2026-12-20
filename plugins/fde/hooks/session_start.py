@@ -7,7 +7,8 @@ specs — most sessions are not spec-driven, and an empty banner is noise.
 
 The workspace is resolved from the host's project-directory variable rather than
 the process working directory, because a host may launch hooks from the plugin
-directory instead of the workspace.
+directory instead of the workspace. Claude Code reads plain stdout, Cursor reads
+``additional_context``, and Grok Build reads ``systemMessage``.
 """
 
 from __future__ import annotations
@@ -26,7 +27,11 @@ except ImportError:
     sys.exit(0)
 
 NEXT_TASK = re.compile(r"^\s*-\s*\[ \]\s*(.+)$", re.MULTILINE)
-PROJECT_DIR_VARS = ("CURSOR_PROJECT_DIR", "CLAUDE_PROJECT_DIR")
+PROJECT_DIR_VARS = (
+    "GROK_WORKSPACE_ROOT",
+    "CURSOR_PROJECT_DIR",
+    "CLAUDE_PROJECT_DIR",
+)
 
 
 def workspace() -> Path | None:
@@ -36,6 +41,18 @@ def workspace() -> Path | None:
         if value and Path(value).is_dir():
             return Path(value)
     return None
+
+
+def hook_host() -> str:
+    """Return the host whose SessionStart reply format this process should emit."""
+    if os.environ.get("FDE_HOOK_HOST") == "grok" or os.environ.get("GROK_HOOK_EVENT"):
+        return "grok"
+    if (
+        os.environ.get("FDE_HOOK_HOST") == "cursor"
+        or os.environ.get("CURSOR_VERSION")
+    ):
+        return "cursor"
+    return "claude"
 
 
 def main() -> int:
@@ -63,10 +80,11 @@ def main() -> int:
         )
 
     text = "\n".join(lines)
-    if (
-        os.environ.get("FDE_HOOK_HOST") == "cursor"
-        or os.environ.get("CURSOR_VERSION")
-    ):
+    host = hook_host()
+    if host == "grok":
+        json.dump({"systemMessage": text}, sys.stdout)
+        print()
+    elif host == "cursor":
         json.dump({"additional_context": text}, sys.stdout)
         print()
     else:

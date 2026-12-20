@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Install or update the adam-fde marketplace and every plugin it lists,
-# for Claude Code and (if present) Codex. Safe to re-run.
+# for Claude Code, Codex, and Grok Build when those hosts are on PATH.
+# Safe to re-run.
 set -euo pipefail
 
 MARKETPLACE_SOURCE="${1:-aeedgeworth/fde-dev-workflow}"
@@ -23,6 +24,13 @@ if command -v codex >/dev/null 2>&1; then
   for plugin in "${PLUGINS[@]}"; do
     codex plugin add "$plugin@$MARKETPLACE"
   done
+fi
+
+if command -v grok >/dev/null 2>&1; then
+  echo "== Grok Build"
+  grok plugin marketplace add "$MARKETPLACE_SOURCE" 2>/dev/null \
+    || grok plugin marketplace update "$MARKETPLACE"
+  grok plugin install fde --trust
 fi
 
 echo "Done. Start a new session to load the plugins."
